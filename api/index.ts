@@ -249,7 +249,7 @@ export default async (req: any, res: any) => {
 
       const payload: WorkCreateResponse = { item };
       return res.status(201).json(payload);
-    } else if (method === "DELETE") {
+    } else if (method === "DELETE" && isWorksPath) {
       const adminSecret = ADMIN_SECRET;
       const provided = (req.headers["x-admin-secret"] || "").trim();
 
@@ -257,7 +257,7 @@ export default async (req: any, res: any) => {
         return res.status(401).json({ error: "Contraseña de administración incorrecta" });
       }
 
-      const idMatch = path.match(/\/api\/works\/(.+)$/);
+      const idMatch = path.match(/\/(.+)$/);
       const id = idMatch ? decodeURIComponent(idMatch[1]) : null;
 
       if (!id) {
