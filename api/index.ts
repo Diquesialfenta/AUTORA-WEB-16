@@ -148,7 +148,7 @@ export default async (req: any, res: any) => {
 
       const payload: WorksListResponse = { items };
       return res.status(200).json(payload);
-    } else if (method === "POST" && isWorksPath && !path.match(/\/\w+$/)) {
+    } else if (method === "POST" && isWorksPath) {
       const adminSecret = ADMIN_SECRET;
       const provided = (req.headers["x-admin-secret"] || "").trim();
 
