@@ -114,7 +114,7 @@ async function parseFormData(event: any): Promise<any> {
 
 export default async (event: any, context: any) => {
   const method = event.httpMethod || "GET";
-  const path = event.path;
+  const path = event.rawPath || event.path || "";
 
   const setHeader = (headers: any, key: string, value: string) => {
     headers[key] = value;
