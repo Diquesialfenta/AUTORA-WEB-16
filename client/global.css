@@ -1,0 +1,131 @@
+/** @import must precede all other statements */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@400;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /**
+   * Tailwind CSS theme
+   * tailwind.config.ts expects the following color variables to be expressed as HSL values.
+   * A different format will require also updating the theme in tailwind.config.ts.
+  */
+  :root {
+    /* Brand: Rosita palo muy clarito (pale dusty rose) with soft gold accents */
+    --background: 345 40% 98%;
+    --foreground: 335 24% 14%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 335 24% 14%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 335 24% 14%;
+
+    --primary: 345 70% 72%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 345 45% 96%;
+    --secondary-foreground: 335 25% 22%;
+
+    --muted: 345 35% 95%;
+    --muted-foreground: 335 16% 40%;
+
+    --accent: 40 88% 58%;
+    --accent-foreground: 20 15% 15%;
+
+    --destructive: 354 64% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 345 35% 90%;
+    --input: 345 35% 90%;
+    --ring: 345 70% 72%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 345 40% 98%;
+
+    --sidebar-foreground: 335 24% 14%;
+
+    --sidebar-primary: 345 70% 72%;
+
+    --sidebar-primary-foreground: 0 0% 100%;
+
+    --sidebar-accent: 345 45% 96%;
+
+    --sidebar-accent-foreground: 335 24% 14%;
+
+    --sidebar-border: 345 35% 90%;
+
+    --sidebar-ring: 40 88% 58%;
+
+    /* Fonts */
+    --font-brand: "Playfair Display", serif;
+  }
+
+  .dark {
+    --background: 330 20% 8%;
+    --foreground: 0 0% 98%;
+
+    --card: 330 20% 10%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 330 20% 10%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 340 60% 72%;
+    --primary-foreground: 330 20% 8%;
+
+    --secondary: 330 18% 16%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 330 18% 20%;
+    --muted-foreground: 330 12% 70%;
+
+    --accent: 40 90% 60%;
+    --accent-foreground: 0 0% 10%;
+
+    --destructive: 354 60% 44%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 330 18% 20%;
+    --input: 330 18% 20%;
+    --ring: 340 60% 72%;
+    --sidebar-background: 330 20% 8%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 340 60% 72%;
+    --sidebar-primary-foreground: 330 20% 8%;
+    --sidebar-accent: 330 18% 16%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 330 18% 20%;
+    --sidebar-ring: 40 90% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+
+  .font-brand {
+    font-family: var(--font-brand);
+  }
+
+  /* Subtle UI motion and glow */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.0); }
+    50% { box-shadow: 0 0 0 8px hsl(var(--primary) / 0.08); }
+  }
+  .animate-float-slow { animation: float 8s ease-in-out infinite; }
+  .animate-glow { animation: glowPulse 3s ease-in-out infinite; }
+  .shadow-glow-pink { box-shadow: 0 12px 30px hsl(var(--primary) / 0.25), 0 0 0 1px hsl(var(--primary) / 0.18) inset; }
+}
