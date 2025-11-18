@@ -29,56 +29,84 @@ function slugify(input: string) {
 async function parseFormData(event: any): Promise<any> {
   const body = event.body;
   const isBase64 = event.isBase64Encoded;
-  
-  const buffer = isBase64 ? Buffer.from(body, "base64") : Buffer.from(body);
+
   const contentType = event.headers["content-type"] || "";
-  
+
   if (!contentType.includes("multipart/form-data")) {
     return JSON.parse(body);
   }
 
-  const boundary = contentType.split("boundary=")[1];
+  const buffer = isBase64 ? Buffer.from(body, "base64") : Buffer.from(body);
+  const boundaryMatch = contentType.match(/boundary=(?:"([^"]+)"|([^;\s]+))/);
+  const boundary = boundaryMatch ? boundaryMatch[1] || boundaryMatch[2] : null;
+
   if (!boundary) {
     throw new Error("Invalid multipart boundary");
   }
 
-  const parts = buffer.toString().split(`--${boundary}`);
   const fields: any = {};
   let cover: Buffer | null = null;
   let coverMimetype = "";
   let coverFilename = "";
 
-  for (const part of parts) {
-    if (!part || part === "--\r\n" || part === "--") continue;
+  const boundaryBuffer = Buffer.from(`--${boundary}`);
+  let pos = 0;
 
-    const headerEnd = part.indexOf("\r\n\r\n");
-    if (headerEnd === -1) continue;
+  while (pos < buffer.length) {
+    const boundaryPos = buffer.indexOf(boundaryBuffer, pos);
+    if (boundaryPos === -1) break;
 
-    const headerSection = part.substring(0, headerEnd);
-    let contentStart = headerEnd + 4;
-    let contentEnd = part.length;
+    pos = boundaryPos + boundaryBuffer.length;
 
-    if (part.endsWith("\r\n")) {
-      contentEnd -= 2;
+    if (buffer[pos] === 45 && buffer[pos + 1] === 45) {
+      break;
     }
 
-    const content = part.substring(contentStart, contentEnd);
+    if (buffer[pos] === 13 && buffer[pos + 1] === 10) {
+      pos += 2;
+    } else if (buffer[pos] === 10) {
+      pos += 1;
+    }
 
-    const nameMatch = headerSection.match(/name="([^"]+)"/);
-    const filenameMatch = headerSection.match(/filename="([^"]+)"/);
-    const mimetypeMatch = headerSection.match(/Content-Type:\s*([^\r\n]+)/);
+    const headerEnd = buffer.indexOf(Buffer.from("\r\n\r\n"), pos);
+    if (headerEnd === -1) break;
 
-    if (!nameMatch) continue;
+    const headerBuffer = buffer.slice(pos, headerEnd);
+    const headerStr = headerBuffer.toString("utf-8");
+
+    const nextBoundary = buffer.indexOf(boundaryBuffer, headerEnd);
+    if (nextBoundary === -1) break;
+
+    let contentStart = headerEnd + 4;
+    let contentEnd = nextBoundary;
+
+    if (buffer[contentEnd - 1] === 10 && buffer[contentEnd - 2] === 13) {
+      contentEnd -= 2;
+    } else if (buffer[contentEnd - 1] === 10) {
+      contentEnd -= 1;
+    }
+
+    const nameMatch = headerStr.match(/name="([^"]+)"/);
+    const filenameMatch = headerStr.match(/filename="([^"]+)"/);
+    const mimetypeMatch = headerStr.match(/Content-Type:\s*([^\r\n]+)/);
+
+    if (!nameMatch) {
+      pos = nextBoundary;
+      continue;
+    }
 
     const fieldName = nameMatch[1];
 
     if (filenameMatch) {
-      cover = Buffer.from(content, isBase64 ? "binary" : "utf-8");
+      cover = buffer.slice(contentStart, contentEnd);
       coverFilename = filenameMatch[1];
-      coverMimetype = mimetypeMatch ? mimetypeMatch[1] : "application/octet-stream";
+      coverMimetype = mimetypeMatch ? mimetypeMatch[1].trim() : "application/octet-stream";
     } else {
-      fields[fieldName] = content;
+      const value = buffer.slice(contentStart, contentEnd).toString("utf-8");
+      fields[fieldName] = value;
     }
+
+    pos = nextBoundary;
   }
 
   return { fields, cover, coverFilename, coverMimetype };
