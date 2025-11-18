@@ -10,11 +10,17 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "/api"
+      "destination": "/api/:path*"
+    }
+  ],
+  "routes": [
+    {
+      "src": "^/(?!api|assets|_next).*$",
+      "dest": "/index.html"
     },
     {
-      "source": "/:path((?!assets|api|.*\\..*$).*)",
-      "destination": "/index.html"
+      "src": "/api/:path*",
+      "dest": "/api/:path*"
     }
   ]
 }
