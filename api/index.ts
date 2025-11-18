@@ -116,14 +116,15 @@ export default async (req: any, res: any) => {
   }
 
   const method = req.method || "GET";
-  const path = req.url;
+  const path = req.url || "/works";
+  const isWorksPath = path.includes("works");
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
   try {
-    if (method === "GET") {
+    if (method === "GET" && isWorksPath) {
       const { data, error } = await supabase
         .from("works")
         .select("id, slug, title, synopsis, date:published_at, genre, cover_url, purchase_links, created_at")
