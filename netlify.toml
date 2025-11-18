@@ -8,7 +8,7 @@
 
 # Serverless function proxies
 [[redirects]]
-  from = "/api/works"
+  from = "/api/works*"
   to = "/.netlify/functions/works"
   status = 200
   force = true
