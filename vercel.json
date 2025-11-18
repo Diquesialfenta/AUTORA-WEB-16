@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build && npm run build:server",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist/spa",
   "installCommand": "npm install",
   "functions": {
@@ -7,11 +7,5 @@
       "memory": 1024,
       "maxDuration": 60
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
+  }
 }
