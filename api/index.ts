@@ -125,6 +125,39 @@ export default async (req: any, res: any) => {
 
   try {
     if (method === "GET" && isWorksPath) {
+      const slugMatch = path.match(/\/works\/(.+)$/);
+      const slug = slugMatch ? decodeURIComponent(slugMatch[1]) : null;
+
+      if (slug) {
+        const { data, error } = await supabase
+          .from("works")
+          .select("id, slug, title, synopsis, date:published_at, genre, cover_url, purchase_links, created_at")
+          .eq("slug", slug)
+          .maybeSingle();
+
+        if (error) {
+          return res.status(500).json({ error: error.message });
+        }
+
+        if (!data) {
+          return res.status(404).json({ error: "Not found" });
+        }
+
+        const item: WorkDTO = {
+          id: data.id,
+          slug: data.slug,
+          title: data.title,
+          synopsis: data.synopsis,
+          date: data.date,
+          genre: data.genre,
+          coverUrl: data.cover_url,
+          purchaseLinks: data.purchase_links as PurchaseLink[] | null,
+          createdAt: data.created_at,
+        };
+
+        return res.status(200).json({ item });
+      }
+
       const { data, error } = await supabase
         .from("works")
         .select("id, slug, title, synopsis, date:published_at, genre, cover_url, purchase_links, created_at")
